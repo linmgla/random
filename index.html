@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>血染鐘樓 · 角色許願隨機分配</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f5f0eb;
+            color: #2c2c2c;
+            padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-bottom: 3px solid #b8a69b;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        h1 small { font-size: 16px; font-weight: 400; color: #6b5b52; }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 14px 18px;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            align-items: center;
+        }
+        .toolbar label { font-weight: 600; font-size: 14px; color: #4d3e36; }
+        .toolbar input, .toolbar textarea, .toolbar button {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #d6cdc6;
+            font-size: 14px;
+            background: #faf8f6;
+        }
+        .toolbar button {
+            background: #2c2c2c;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+        .toolbar button:hover { background: #4d3e36; }
+        .toolbar button.secondary {
+            background: #e8e0da;
+            color: #2c2c2c;
+        }
+        .toolbar button.secondary:hover { background: #d6cdc6; }
+        .toolbar textarea { width: 220px; resize: vertical; font-family: monospace; }
+        .flex-row { display: flex; flex-wrap: wrap; gap: 20px; }
+        .panel {
+            flex: 1 1 280px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px 20px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .panel h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .panel h2 .badge {
+            font-size: 13px;
+            background: #e8e0da;
+            padding: 0 10px;
+            border-radius: 20px;
+            font-weight: 400;
+        }
+        .role-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0ebe6;
+            font-size: 15px;
+        }
+        .role-item .name { font-weight: 500; }
+        .role-item .star-input {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .role-item .star-input input[type="number"] {
+            width: 48px;
+            padding: 4px 2px 4px 6px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            text-align: center;
+        }
+        .role-item .star-input span {
+            font-size: 13px;
+            color: #8a7a6e;
+            min-width: 28px;
+        }
+        .status-bar {
+            margin: 16px 0 12px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: #f8f4f0;
+            font-size: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .status-bar .ok { color: #2b7a4b; font-weight: 600; }
+        .status-bar .err { color: #b13e3e; font-weight: 600; }
+        .result-area {
+            background: #fcf9f7;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-top: 16px;
+            border: 2px dashed #d6cdc6;
+        }
+        .result-area h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px,1fr));
+            gap: 10px;
+        }
+        .result-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px 14px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border-left: 5px solid #b8a69b;
+        }
+        .result-card .pname { font-weight: 700; font-size: 15px; }
+        .result-card .rrole { font-size: 14px; color: #4d3e36; }
+        .result-card .rsatisfy {
+            font-size: 13px;
+            color: #6b5b52;
+            margin-top: 4px;
+        }
+        .result-card .tag {
+            display: inline-block;
+            font-size: 11px;
+            padding: 1px 10px;
+            border-radius: 20px;
+            background: #e8e0da;
+            margin-right: 4px;
+        }
+        .result-card .tag.good { background: #d4e4d7; }
+        .result-card .tag.evil { background: #f0d6d6; }
+        .player-tab {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: #f0ebe6;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 4px 4px 4px 0;
+            border: 2px solid transparent;
+        }
+        .player-tab.active {
+            border-color: #2c2c2c;
+            background: #fff;
+        }
+        .add-player-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 2px dashed #b8a69b;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            color: #6b5b52;
+        }
+        .add-player-btn:hover { background: #f0ebe6; }
+        .footer-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .footer-actions button {
+            padding: 10px 28px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn-primary {
+            background: #2c2c2c;
+            color: #fff;
+        }
+        .btn-primary:hover { background: #4d3e36; }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #b8a69b !important;
+            color: #4d3e36;
+        }
+        .btn-outline:hover { background: #f0ebe6; }
+        .json-area {
+            margin-top: 10px;
+            display: none;
+        }
+        .json-area.open { display: block; }
+        .json-area textarea {
+            width: 100%;
+            min-height: 120px;
+            font-family: monospace;
+            font-size: 13px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: #faf8f6;
+        }
+        .hint { font-size: 13px; color: #8a7a6e; margin-top: 4px; }
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .toolbar textarea { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<h1>
+    🕯️ 血染鐘樓 · 角色許願隨機分配
+    <small>暗流湧動 · Trouble Brewing</small>
+</h1>
+
+<!-- 工具欄 -->
+<div class="toolbar">
+    <label>📂 劇本</label>
+    <input type="text" id="scriptName" value="暗流湧動" style="width:120px;" />
+    <button class="secondary" onclick="toggleJson()">📋 JSON 導入/導出</button>
+    <button class="secondary" onclick="resetAll()">🔄 重置許願</button>
+    <span style="margin-left:auto;font-size:13px;color:#8a7a6e;" id="playerCountDisplay">👤 1 位玩家</span>
+</div>
+
+<!-- JSON 折疊區 -->
+<div class="json-area" id="jsonArea">
+    <textarea id="jsonEditor" placeholder="貼上 JSON 劇本資料…"></textarea>
+    <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;">
+        <button class="secondary" onclick="importJson()">📥 導入 JSON</button>
+        <button class="secondary" onclick="exportJson()">📤 導出 JSON</button>
+        <span class="hint">格式：{ "name":"劇本名", "roles": { "村民":[], "外鄉人":[], "爪牙":[], "惡魔":[] } }</span>
+    </div>
+</div>
+
+<!-- 主體：玩家分頁 + 角色面板 -->
+<div class="flex-row">
+
+    <!-- 左：玩家列表 -->
+    <div class="panel" style="flex:0 0 220px;">
+        <h2>👥 玩家</h2>
+        <div id="playerList" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;">
+            <!-- 動態生成 -->
+        </div>
+        <button class="add-player-btn" onclick="addPlayer()">＋ 新增玩家</button>
+        <div style="margin-top:12px;font-size:13px;color:#8a7a6e;">
+            💡 點擊玩家名稱切換，各自許願
+        </div>
+    </div>
+
+    <!-- 右：角色許願面板 -->
+    <div class="panel" style="flex:3;">
+        <h2>
+            🎯 許願面板
+            <span class="badge" id="currentPlayerLabel">玩家 1</span>
+        </h2>
+
+        <div id="rolePanels">
+            <!-- 動態生成：按陣營分組 -->
+        </div>
+
+        <!-- 驗證狀態 -->
+        <div class="status-bar" id="statusBar">
+            <span id="statusText">⚪ 請為每個角色設定許願星數（1~5），至少一個善良⭐1以上、一個邪惡⭐1以上</span>
+            <span id="statusIcon"></span>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="footer-actions">
+            <button class="btn-primary" id="drawBtn" onclick="drawRoles()">🎲 隨機分配</button>
+            <button class="btn-outline" onclick="clearResults()">🗑️ 清除結果</button>
+        </div>
+
+        <!-- 結果展示 -->
+        <div class="result-area" id="resultArea">
+            <h3>📋 分配結果</h3>
+            <div id="resultGrid" class="result-grid">
+                <div style="color:#8a7a6e;grid-column:1/-1;text-align:center;padding:20px 0;">尚未分配，點擊「隨機分配」</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 1. 預設劇本：暗流湧動
+    // ============================================================
+    const DEFAULT_SCRIPT = {
+        name: '暗流湧動',
+        roles: {
+            '村民': [
+                '洗衣婦', '圖書管理員', '調查員', '廚師', '共情者',
+                '占卜師', '送葬者', '僧侶', '守鴉人', '殺手',
+                '處女', '士兵', '市長'
+            ],
+            '外鄉人': ['酒鬼', '隱士', '聖徒', '家僕'],
+            '爪牙': ['間諜', '猩紅女巫', '毒師', '男爵'],
+            '惡魔': ['小惡魔']
+        }
+    };
+
+    // ============================================================
+    // 2. 狀態
+    // ============================================================
+    let script = JSON.parse(JSON.stringify(DEFAULT_SCRIPT));
+    // players: [ { name, wishes: { 角色名: 星數(1~5) } }, ... ]
+    let players = [];
+    let currentPlayerIdx = 0;
+    let results = {}; // { 玩家名: 角色名 }
+
+    // ============================================================
+    // 3. 初始化
+    // ============================================================
+    function init() {
+        // 建立預設玩家
+        players = [{ name: '玩家 1', wishes: {} }];
+        // 為所有角色設定預設許願 3 星
+        const allRoles = getAllRoleNames();
+        players.forEach(p => {
+            allRoles.forEach(r => { p.wishes[r] = 3; });
+        });
+        currentPlayerIdx = 0;
+        results = {};
+        renderAll();
+    }
+
+    function getAllRoleNames() {
+        const names = [];
+        for (const cat of Object.values(script.roles)) {
+            for (const r of cat) names.push(r);
+        }
+        return names;
+    }
+
+    function getRoleCategory(roleName) {
+        for (const [cat, list] of Object.entries(script.roles)) {
+            if (list.includes(roleName)) return cat;
+        }
+        return null;
+    }
+
+    function isGood(roleName) {
+        const cat = getRoleCategory(roleName);
+        return cat === '村民' || cat === '外鄉人';
+    }
+
+    function isEvil(roleName) {
+        const cat = getRoleCategory(roleName);
+        return cat === '爪牙' || cat === '惡魔';
+    }
+
+    // ============================================================
+    // 4. 渲染
+    // ============================================================
+    function renderAll() {
+        renderPlayerTabs();
+        renderRolePanels();
+        updateStatus();
+        renderResults();
+        updatePlayerCount();
+    }
+
+    function renderPlayerTabs() {
+        const container = document.getElementById('playerList');
+        container.innerHTML = '';
+        players.forEach((p, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'player-tab' + (idx === currentPlayerIdx ? ' active' : '');
+            btn.textContent = p.name;
+            btn.onclick = () => { currentPlayerIdx = idx; renderAll(); };
+            container.appendChild(btn);
+        });
+        document.getElementById('currentPlayerLabel').textContent = players[currentPlayerIdx]?.name || '—';
+    }
+
+    function renderRolePanels() {
+        const container = document.getElementById('rolePanels');
+        container.innerHTML = '';
+        const current = players[currentPlayerIdx];
+        if (!current) return;
+
+        for (const [category, roleList] of Object.entries(script.roles)) {
+            const section = document.createElement('div');
+            section.style.marginBottom = '16px';
+            const title = document.createElement('div');
+            title.style.fontWeight = '700';
+            title.style.fontSize = '16px';
+            title.style.marginBottom = '6px';
+            title.style.display = 'flex';
+            title.style.alignItems = 'center';
+            title.style.gap = '8px';
+            const dot = document.createElement('span');
+            const isGoodCat = (category === '村民' || category === '外鄉人');
+            dot.style.display = 'inline-block';
+            dot.style.width = '10px';
+            dot.style.height = '10px';
+            dot.style.borderRadius = '50%';
+            dot.style.background = isGoodCat ? '#4a8c6f' : '#b13e3e';
+            title.appendChild(dot);
+            const label = document.createElement('span');
+            label.textContent = category + (isGoodCat ? ' 🟢' : ' 🔴');
+            title.appendChild(label);
+            section.appendChild(title);
+
+            roleList.forEach(role => {
+                const item = document.createElement('div');
+                item.className = 'role-item';
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'name';
+                nameSpan.textContent = role;
+                item.appendChild(nameSpan);
+
+                const starDiv = document.createElement('div');
+                starDiv.className = 'star-input';
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.min = 1;
+                input.max = 5;
+                input.value = current.wishes[role] ?? 3;
+                input.addEventListener('change', () => {
+                    let v = parseInt(input.value) || 1;
+                    if (v < 1) v = 1;
+                    if (v > 5) v = 5;
+                    current.wishes[role] = v;
+                    input.value = v;
+                    updateStatus();
+                });
+                starDiv.appendChild(input);
+                const stars = document.createElement('span');
+                stars.textContent = '⭐'.repeat(Math.min(current.wishes[role] ?? 3, 5));
+                starDiv.appendChild(stars);
+                item.appendChild(starDiv);
+                section.appendChild(item);
+            });
+            container.appendChild(section);
+        }
+    }
+
+    function updateStatus() {
+        const current = players[currentPlayerIdx];
+        if (!current) return;
+        const wishes = current.wishes;
+        let hasGood = false, hasEvil = false;
+        for (const [role, star] of Object.entries(wishes)) {
+            if (star >= 1) {
+                if (isGood(role)) hasGood = true;
+                if (isEvil(role)) hasEvil = true;
+            }
+        }
+        const statusText = document.getElementById('statusText');
+        const icon = document.getElementById('statusIcon');
+        if (hasGood && hasEvil) {
+            statusText.innerHTML = '✅ 許願有效：至少一個善良⭐≥1 且 一個邪惡⭐≥1';
+            icon.textContent = '✔️';
+            icon.style.color = '#2b7a4b';
+            document.getElementById('drawBtn').disabled = false;
+        } else {
+            let msg = '⚠️ 需要至少一個善良角色⭐≥1 和 一個邪惡角色⭐≥1';
+            if (!hasGood) msg = '⚠️ 缺少善良角色許願（⭐≥1）';
+            if (!hasEvil) msg = '⚠️ 缺少邪惡角色許願（⭐≥1）';
+            if (!hasGood && !hasEvil) msg = '⚠️ 請至少許願一個善良角色和一個邪惡角色（⭐≥1）';
+            statusText.innerHTML = msg;
+            icon.textContent = '❌';
+            icon.style.color = '#b13e3e';
+            document.getElementById('drawBtn').disabled = true;
+        }
+    }
+
+    function renderResults() {
+        const grid = document.getElementById('resultGrid');
+        grid.innerHTML = '';
+        const entries = Object.entries(results);
+        if (entries.length === 0) {
+            grid.innerHTML = '<div style="color:#8a7a6e;grid-column:1/-1;text-align:center;padding:20px 0;">尚未分配，點擊「隨機分配」</div>';
+            return;
+        }
+        for (const [pname, role] of entries) {
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            const cat = getRoleCategory(role) || '未知';
+            const isG = isGood(role);
+            const p = players.find(pl => pl.name === pname);
+            const star = p ? (p.wishes[role] ?? '?') : '?';
+            card.innerHTML = `
+                <div class="pname">${pname}</div>
+                <div class="rrole">
+                    <span class="tag ${isG ? 'good' : 'evil'}">${cat}</span>
+                    ${role}
+                </div>
+                <div class="rsatisfy">許願星數：${'⭐'.repeat(Math.min(star,5))} ${star}/5</div>
+            `;
+            grid.appendChild(card);
+        }
+    }
+
+    function updatePlayerCount() {
+        document.getElementById('playerCountDisplay').textContent = `👤 ${players.length} 位玩家`;
+    }
+
+    // ============================================================
+    // 5. 核心邏輯：隨機分配
+    // ============================================================
+    function drawRoles() {
+        const allRoles = getAllRoleNames();
+        // 檢查所有玩家是否都有有效許願
+        for (const p of players) {
+            let hasG = false, hasE = false;
+            for (const [role, star] of Object.entries(p.wishes)) {
+                if (star >= 1) {
+                    if (isGood(role)) hasG = true;
+                    if (isEvil(role)) hasE = true;
+                }
+            }
+            if (!hasG || !hasE) {
+                alert(`⚠️ ${p.name} 的許願無效：需要至少一個善良⭐≥1 和一個邪惡⭐≥1`);
+                return;
+            }
+        }
+
+        // 對每位玩家進行加權隨機分配
+        const newResults = {};
+        const usedRoles = new Set();
+
+        for (const p of players) {
+            // 構建加權候選列表（排除已被使用的角色）
+            const candidates = [];
+            for (const role of allRoles) {
+                if (usedRoles.has(role)) continue;
+                const star = p.wishes[role] ?? 1;
+                // 權重 = 星數^2，讓高星數更有優勢
+                const weight = star * star;
+                candidates.push({ role, weight });
+            }
+            if (candidates.length === 0) {
+                alert(`⚠️ 角色已用盡，無法為 ${p.name} 分配！`);
+                return;
+            }
+            // 加權隨機抽取
+            const totalWeight = candidates.reduce((s, c) => s + c.weight, 0);
+            let rand = Math.random() * totalWeight;
+            let chosen = candidates[0].role;
+            for (const c of candidates) {
+                rand -= c.weight;
+                if (rand <= 0) { chosen = c.role; break; }
+            }
+            newResults[p.name] = chosen;
+            usedRoles.add(chosen);
+        }
+
+        results = newResults;
+        renderResults();
+    }
+
+    // ============================================================
+    // 6. 玩家管理
+    // ============================================================
+    function addPlayer() {
+        const idx = players.length + 1;
+        const name = `玩家 ${idx}`;
+        const wishes = {};
+        const allRoles = getAllRoleNames();
+        allRoles.forEach(r => { wishes[r] = 3; });
+        players.push({ name, wishes });
+        currentPlayerIdx = players.length - 1;
+        renderAll();
+    }
+
+    // ============================================================
+    // 7. JSON 導入 / 導出
+    // ============================================================
+    function toggleJson() {
+        const area = document.getElementById('jsonArea');
+        area.classList.toggle('open');
+        if (area.classList.contains('open')) {
+            document.getElementById('jsonEditor').value = JSON.stringify(script, null, 2);
+        }
+    }
+
+    function importJson() {
+        try {
+            const data = JSON.parse(document.getElementById('jsonEditor').value);
+            if (!data.roles || typeof data.roles !== 'object') throw new Error('缺少 roles 欄位');
+            // 驗證結構
+            for (const cat of ['村民', '外鄉人', '爪牙', '惡魔']) {
+                if (!data.roles[cat] || !Array.isArray(data.roles[cat])) {
+                    throw new Error(`缺少或無效的類別：${cat}`);
+                }
+            }
+            script = data;
+            // 重置所有玩家的許願
+            const allRoles = getAllRoleNames();
+            players.forEach(p => {
+                p.wishes = {};
+                allRoles.forEach(r => { p.wishes[r] = 3; });
+            });
+            results = {};
+            document.getElementById('scriptName').value = data.name || '自訂劇本';
+            renderAll();
+            alert('✅ 劇本導入成功！');
+        } catch (e) {
+            alert('❌ JSON 格式錯誤：' + e.message);
+        }
+    }
+
+    function exportJson() {
+        const data = {
+            name: document.getElementById('scriptName').value || '未命名',
+            roles: script.roles
+        };
+        document.getElementById('jsonEditor').value = JSON.stringify(data, null, 2);
+        toggleJson();
+        // 展開 JSON 區域
+        const area = document.getElementById('jsonArea');
+        if (!area.classList.contains('open')) area.classList.add('open');
+    }
+
+    // ============================================================
+    // 8. 其他工具
+    // ============================================================
+    function resetAll() {
+        if (!confirm('重置所有玩家的許願為 3 星？')) return;
+        const allRoles = getAllRoleNames();
+        players.forEach(p => {
+            allRoles.forEach(r => { p.wishes[r] = 3; });
+        });
+        results = {};
+        renderAll();
+    }
+
+    function clearResults() {
+        results = {};
+        renderResults();
+    }
+
+    // ============================================================
+    // 9. 啟動
+    // ============================================================
+    init();
+</script>
+
+</body>
+</html>
