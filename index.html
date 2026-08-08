@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>血染鐘樓 · 許願分配 (支援官方JSON匯入)</title>
+    <title>血染鐘樓 · 許願分配 (正確配比 5~15人)</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -118,7 +118,7 @@
     <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;align-items:center;">
         <button class="btn-success" onclick="importJson()">📥 解析並匯入</button>
         <button class="secondary" onclick="exportJson()">📤 導出現有劇本</button>
-        <span class="ratio-hint">✅ 自動辨識官方格式（team: townsfolk/outsider/minion/demon）</span>
+        <span class="ratio-hint">✅ 自動辨識官方陣列 / 舊格式 / 單一角色</span>
     </div>
 </div>
 
@@ -168,7 +168,6 @@
         }
     };
 
-    // 使用者提供的正確配比表 [T, O, M, D]
     const RATIO_MAP = {
         5:  { T: 3, O: 0, M: 1, D: 1 },
         6:  { T: 3, O: 1, M: 1, D: 1 },
@@ -189,9 +188,6 @@
     let results = {};
     let currentRatio = { T: 3, O: 0, M: 1, D: 1 };
 
-    // ============================================================
-    // 2. 工具函數
-    // ============================================================
     function getAllRoleNames() {
         const names = [];
         for (const cat of Object.values(script.roles)) {
@@ -216,7 +212,6 @@
         return cat === '爪牙' || cat === '惡魔';
     }
 
-    // 加權隨機抽取 N 個不重複角色 (從 pool 中)
     function weightedPick(pool, count, players) {
         if (count === 0) return [];
         if (pool.length < count) {
@@ -225,7 +220,6 @@
         }
         let available = [...pool];
         const result = [];
-
         for (let i = 0; i < count; i++) {
             let totalWeights = available.map(role => {
                 let sum = 0;
@@ -253,16 +247,12 @@
         return result;
     }
 
-    // ============================================================
-    // 3. 核心配比與分配邏輯
-    // ============================================================
     function drawRoles() {
         const N = players.length;
         if (N < 5 || N > 15) {
             alert(`⚠️ 目前支援 5~15 人，當前為 ${N} 人`);
             return;
         }
-        // 檢查每位玩家許願是否有效
         for (const p of players) {
             let hasG = false, hasE = false;
             for (const [role, star] of Object.entries(p.wishes)) {
@@ -281,7 +271,6 @@
         if (!ratio) { alert('不支援此人數'); return; }
         let { T, O, M, D } = ratio;
 
-        // ----- 步驟 1: 抽取爪牙 (並檢查男爵) -----
         const minionPool = script.roles['爪牙'] || [];
         let chosenMinions = [];
         if (M > 0) {
@@ -298,7 +287,6 @@
             if (T < 0) T = 0;
         }
 
-        // ----- 步驟 2: 抽取鎮民、外來者、惡魔 -----
         const townPool = script.roles['村民'] || [];
         const outsiderPool = script.roles['外鄉人'] || [];
         const demonPool = script.roles['惡魔'] || [];
@@ -335,10 +323,8 @@
             return;
         }
 
-        // ----- 步驟 4: 將角色分配給玩家 (貪婪配對) -----
         const assigned = {};
         const availableRoles = [...finalRolePool];
-
         const sortedPlayers = [...players].map(p => {
             let maxWish = 0;
             for (const r of availableRoles) {
@@ -369,7 +355,7 @@
     }
 
     // ============================================================
-    // 4. 渲染與 UI
+    // 渲染
     // ============================================================
     function renderAll() {
         renderPlayerTabs();
@@ -531,7 +517,7 @@
     }
 
     // ============================================================
-    // 5. 玩家管理
+    // 玩家管理
     // ============================================================
     function addPlayer() {
         if (players.length >= 15) { alert('最多 15 人'); return; }
@@ -555,7 +541,7 @@
     }
 
     // ============================================================
-    // 6. JSON 匯入/匯出 (支援官方陣列格式)
+    // 🚀 超級寬容 JSON 匯入 (解決「缺少 roles」錯誤)
     // ============================================================
     function toggleJson() {
         const area = document.getElementById('jsonArea');
@@ -573,54 +559,72 @@
             let newRoles = { '村民': [], '外鄉人': [], '爪牙': [], '惡魔': [] };
             let scriptName = '自訂劇本';
 
-            // 判斷是否為官方陣列格式 (陣列且第一筆有 _meta)
-            if (Array.isArray(data) && data.length > 0 && data[0].id === '_meta') {
-                scriptName = data[0].name || '自訂劇本';
-                // 過濾掉 _meta，只取角色
-                const roleEntries = data.filter(item => item.id !== '_meta');
-                
+            // --- 情況 1：官方陣列格式 (包含 _meta 或不包含) ---
+            if (Array.isArray(data) && data.length > 0) {
+                // 尋找 _meta
+                const meta = data.find(item => item.id === '_meta');
+                if (meta) scriptName = meta.name || '自訂劇本';
+
+                // 過濾掉 _meta 與無 team 的物件
+                const roleEntries = data.filter(item => item.id !== '_meta' && typeof item.team === 'string');
+
+                if (roleEntries.length === 0) {
+                    throw new Error('陣列中未找到任何含有 team 欄位的角色物件');
+                }
+
                 for (const entry of roleEntries) {
                     const team = entry.team;
                     if (team === 'townsfolk') newRoles['村民'].push(entry.name);
                     else if (team === 'outsider') newRoles['外鄉人'].push(entry.name);
                     else if (team === 'minion') newRoles['爪牙'].push(entry.name);
                     else if (team === 'demon') newRoles['惡魔'].push(entry.name);
-                    // team === 'traveler' 直接忽略（不影響正規配比）
-                }
-
-                // 檢查是否抓到角色
-                const total = newRoles['村民'].length + newRoles['外鄉人'].length + newRoles['爪牙'].length + newRoles['惡魔'].length;
-                if (total === 0) throw new Error('未解析到任何正規角色（townsfolk/outsider/minion/demon），請確認 JSON 結構');
-
-            } else {
-                // 嘗試舊格式 ( { name, roles: { ... } } )
-                if (data.roles && typeof data.roles === 'object') {
-                    // 相容中英文 key
-                    const map = {
-                        '村民': '村民', '镇民': '村民',
-                        '外鄉人': '外鄉人', '外来者': '外鄉人',
-                        '爪牙': '爪牙',
-                        '惡魔': '惡魔', '恶魔': '惡魔'
-                    };
-                    for (const [key, val] of Object.entries(data.roles)) {
-                        if (Array.isArray(val)) {
-                            if (key.includes('村民') || key.includes('镇民')) newRoles['村民'] = val;
-                            else if (key.includes('外鄉人') || key.includes('外来者')) newRoles['外鄉人'] = val;
-                            else if (key.includes('爪牙')) newRoles['爪牙'] = val;
-                            else if (key.includes('惡魔') || key.includes('恶魔')) newRoles['惡魔'] = val;
-                        }
-                    }
-                    scriptName = data.name || '自訂劇本';
-                } else {
-                    throw new Error('無法辨識的 JSON 格式');
+                    // team === 'traveler' 自動忽略
                 }
             }
+            // --- 情況 2：舊版自訂格式 { name, roles: { ... } } ---
+            else if (data.roles && typeof data.roles === 'object') {
+                scriptName = data.name || '自訂劇本';
+                const map = {
+                    '村民': '村民', '镇民': '村民',
+                    '外鄉人': '外鄉人', '外来者': '外鄉人',
+                    '爪牙': '爪牙',
+                    '惡魔': '惡魔', '恶魔': '惡魔'
+                };
+                for (const [key, val] of Object.entries(data.roles)) {
+                    if (Array.isArray(val)) {
+                        if (key.includes('村民') || key.includes('镇民')) newRoles['村民'] = val;
+                        else if (key.includes('外鄉人') || key.includes('外来者')) newRoles['外鄉人'] = val;
+                        else if (key.includes('爪牙')) newRoles['爪牙'] = val;
+                        else if (key.includes('惡魔') || key.includes('恶魔')) newRoles['惡魔'] = val;
+                    }
+                }
+            }
+            // --- 情況 3：單一角色物件 (有 team 和 name) ---
+            else if (data.team && data.name) {
+                scriptName = '單一角色匯入';
+                const team = data.team;
+                if (team === 'townsfolk') newRoles['村民'] = [data.name];
+                else if (team === 'outsider') newRoles['外鄉人'] = [data.name];
+                else if (team === 'minion') newRoles['爪牙'] = [data.name];
+                else if (team === 'demon') newRoles['惡魔'] = [data.name];
+                else throw new Error(`未知的 team: ${team}`);
+            }
+            // --- 情況 4：什麼都不是 ---
+            else {
+                throw new Error('無法辨識的 JSON 結構。請貼上官方陣列 (以 [ 開頭) 或標準 { name, roles } 格式。');
+            }
 
-            // 應用新劇本
+            // 檢查是否解析到任何角色
+            const total = newRoles['村民'].length + newRoles['外鄉人'].length + newRoles['爪牙'].length + newRoles['惡魔'].length;
+            if (total === 0) {
+                throw new Error('沒有解析到任何正規角色 (townsfolk/outsider/minion/demon)，請確認 JSON 是否包含角色資料。');
+            }
+
+            // 套用新劇本
             script.name = scriptName;
             script.roles = newRoles;
 
-            // 重置所有玩家的許願 (預設 3 星)
+            // 重置所有玩家許願
             const allRoles = getAllRoleNames();
             players.forEach(p => {
                 p.wishes = {};
@@ -628,7 +632,7 @@
             });
             results = {};
             renderAll();
-            alert(`✅ 成功匯入「${scriptName}」！共 ${getAllRoleNames().length} 個正規角色。（旅行者已自動忽略）`);
+            alert(`✅ 成功匯入「${scriptName}」！共 ${total} 個正規角色。（旅行者已自動忽略）`);
         } catch (e) {
             alert('❌ 匯入失敗：' + e.message);
             console.error(e);
@@ -646,7 +650,7 @@
     }
 
     // ============================================================
-    // 7. 重置與清除
+    // 重置與清除
     // ============================================================
     function resetAll() {
         if (!confirm('重置所有許願為 3 星？')) return;
@@ -664,7 +668,7 @@
     }
 
     // ============================================================
-    // 8. 初始化 (預設5人)
+    // 初始化 (5人)
     // ============================================================
     function init() {
         players = [];
@@ -683,6 +687,5 @@
 
     init();
 </script>
-
 </body>
 </html>
