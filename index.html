@@ -2,316 +2,152 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>血染鐘樓 · 角色許願隨機分配</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>血染鐘樓 · 許願分配 (正確配比)</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
-            background: #f5f0eb;
-            color: #2c2c2c;
-            padding: 24px;
-            max-width: 1200px;
-            margin: 0 auto;
+            background: #f5f0eb; color: #2c2c2c;
+            padding: 20px; max-width: 1300px; margin: 0 auto;
         }
         h1 {
-            font-size: 28px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            border-bottom: 3px solid #b8a69b;
-            padding-bottom: 12px;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
+            font-size: 26px; font-weight: 700;
+            border-bottom: 3px solid #b8a69b; padding-bottom: 12px;
+            display: flex; justify-content: space-between; flex-wrap: wrap;
+            align-items: center; gap: 12px; margin-bottom: 16px;
         }
-        h1 small { font-size: 16px; font-weight: 400; color: #6b5b52; }
         .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
+            display: flex; flex-wrap: wrap; gap: 10px;
+            background: #fff; padding: 12px 18px; border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); align-items: center;
             margin-bottom: 20px;
-            background: #fff;
-            padding: 14px 18px;
-            border-radius: 14px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            align-items: center;
         }
-        .toolbar label { font-weight: 600; font-size: 14px; color: #4d3e36; }
-        .toolbar input, .toolbar textarea, .toolbar button {
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 1px solid #d6cdc6;
-            font-size: 14px;
-            background: #faf8f6;
+        .toolbar button, .toolbar input, .toolbar textarea {
+            padding: 6px 14px; border-radius: 8px; border: 1px solid #d6cdc6;
+            font-size: 14px; background: #faf8f6;
         }
         .toolbar button {
-            background: #2c2c2c;
-            color: #fff;
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-            transition: 0.15s;
+            background: #2c2c2c; color: #fff; border: none; cursor: pointer;
+            font-weight: 600; transition: 0.15s;
         }
         .toolbar button:hover { background: #4d3e36; }
-        .toolbar button.secondary {
-            background: #e8e0da;
-            color: #2c2c2c;
-        }
+        .toolbar button.secondary { background: #e8e0da; color: #2c2c2c; }
         .toolbar button.secondary:hover { background: #d6cdc6; }
-        .toolbar textarea { width: 220px; resize: vertical; font-family: monospace; }
+        .badge-ratio {
+            background: #2c2c2c; color: #fff; padding: 4px 14px;
+            border-radius: 30px; font-size: 14px; font-weight: 600;
+            margin-left: 8px;
+        }
         .flex-row { display: flex; flex-wrap: wrap; gap: 20px; }
         .panel {
-            flex: 1 1 280px;
-            background: #fff;
-            border-radius: 16px;
-            padding: 18px 20px 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            flex: 1 1 260px; background: #fff; border-radius: 16px;
+            padding: 16px 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
         }
-        .panel h2 {
-            font-size: 18px;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .panel h2 .badge {
-            font-size: 13px;
-            background: #e8e0da;
-            padding: 0 10px;
-            border-radius: 20px;
-            font-weight: 400;
-        }
+        .panel h2 { font-size: 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
         .role-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 6px 0;
-            border-bottom: 1px solid #f0ebe6;
-            font-size: 15px;
-        }
-        .role-item .name { font-weight: 500; }
-        .role-item .star-input {
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 5px 0; border-bottom: 1px solid #f0ebe6; font-size: 14px;
         }
         .role-item .star-input input[type="number"] {
-            width: 48px;
-            padding: 4px 2px 4px 6px;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-            font-size: 14px;
-            text-align: center;
+            width: 44px; padding: 2px 2px 2px 6px; border-radius: 6px;
+            border: 1px solid #ddd; font-size: 14px; text-align: center;
         }
-        .role-item .star-input span {
-            font-size: 13px;
-            color: #8a7a6e;
-            min-width: 28px;
+        .role-item .star-input span { font-size: 13px; color: #8a7a6e; min-width: 24px; }
+        .player-tab {
+            display: inline-block; padding: 5px 14px; border-radius: 20px;
+            background: #f0ebe6; cursor: pointer; font-size: 14px;
+            font-weight: 500; margin: 3px; border: 2px solid transparent;
         }
+        .player-tab.active { border-color: #2c2c2c; background: #fff; }
         .status-bar {
-            margin: 16px 0 12px;
-            padding: 10px 16px;
-            border-radius: 10px;
-            background: #f8f4f0;
-            font-size: 14px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
+            margin: 12px 0; padding: 10px 16px; border-radius: 10px;
+            background: #f8f4f0; font-size: 14px; display: flex;
+            justify-content: space-between; flex-wrap: wrap; gap: 6px;
         }
-        .status-bar .ok { color: #2b7a4b; font-weight: 600; }
-        .status-bar .err { color: #b13e3e; font-weight: 600; }
         .result-area {
-            background: #fcf9f7;
-            border-radius: 14px;
-            padding: 18px 20px;
-            margin-top: 16px;
-            border: 2px dashed #d6cdc6;
-        }
-        .result-area h3 {
-            font-size: 16px;
-            margin-bottom: 10px;
+            background: #fcf9f7; border-radius: 14px; padding: 16px 18px;
+            margin-top: 16px; border: 2px dashed #d6cdc6;
         }
         .result-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px,1fr));
-            gap: 10px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(170px,1fr));
+            gap: 10px; margin-top: 8px;
         }
         .result-card {
-            background: #fff;
-            border-radius: 10px;
-            padding: 12px 14px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-            border-left: 5px solid #b8a69b;
+            background: #fff; border-radius: 10px; padding: 10px 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 5px solid #b8a69b;
         }
         .result-card .pname { font-weight: 700; font-size: 15px; }
         .result-card .rrole { font-size: 14px; color: #4d3e36; }
-        .result-card .rsatisfy {
-            font-size: 13px;
-            color: #6b5b52;
-            margin-top: 4px;
-        }
-        .result-card .tag {
-            display: inline-block;
-            font-size: 11px;
-            padding: 1px 10px;
-            border-radius: 20px;
-            background: #e8e0da;
-            margin-right: 4px;
-        }
-        .result-card .tag.good { background: #d4e4d7; }
-        .result-card .tag.evil { background: #f0d6d6; }
-        .player-tab {
-            display: inline-block;
-            padding: 6px 16px;
-            border-radius: 20px;
-            background: #f0ebe6;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            margin: 4px 4px 4px 0;
-            border: 2px solid transparent;
-        }
-        .player-tab.active {
-            border-color: #2c2c2c;
-            background: #fff;
-        }
-        .add-player-btn {
-            padding: 6px 16px;
-            border-radius: 20px;
-            border: 2px dashed #b8a69b;
-            background: transparent;
-            cursor: pointer;
-            font-size: 14px;
-            color: #6b5b52;
-        }
-        .add-player-btn:hover { background: #f0ebe6; }
-        .footer-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 16px;
-        }
-        .footer-actions button {
-            padding: 10px 28px;
-            border-radius: 10px;
-            border: none;
-            font-weight: 700;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-        .btn-primary {
-            background: #2c2c2c;
-            color: #fff;
-        }
-        .btn-primary:hover { background: #4d3e36; }
-        .btn-primary:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-        .btn-outline {
-            background: transparent;
-            border: 2px solid #b8a69b !important;
-            color: #4d3e36;
-        }
-        .btn-outline:hover { background: #f0ebe6; }
-        .json-area {
-            margin-top: 10px;
-            display: none;
-        }
+        .result-card .rsatisfy { font-size: 13px; color: #6b5b52; margin-top: 3px; }
+        .tag { display: inline-block; font-size: 11px; padding: 1px 10px; border-radius: 20px; background: #e8e0da; margin-right: 4px; }
+        .tag.good { background: #d4e4d7; }
+        .tag.evil { background: #f0d6d6; }
+        .footer-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+        .btn-primary { background: #2c2c2c; color: #fff; padding: 10px 28px; border-radius: 10px; border: none; font-weight: 700; font-size: 16px; cursor: pointer; }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-outline { background: transparent; border: 2px solid #b8a69b !important; color: #4d3e36; padding: 10px 28px; border-radius: 10px; font-weight: 700; font-size: 16px; cursor: pointer; }
+        .json-area { margin-top: 10px; display: none; }
         .json-area.open { display: block; }
-        .json-area textarea {
-            width: 100%;
-            min-height: 120px;
-            font-family: monospace;
-            font-size: 13px;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            background: #faf8f6;
-        }
-        .hint { font-size: 13px; color: #8a7a6e; margin-top: 4px; }
-        @media (max-width: 600px) {
-            body { padding: 12px; }
-            .toolbar { flex-direction: column; align-items: stretch; }
-            .toolbar textarea { width: 100%; }
-        }
+        .json-area textarea { width: 100%; min-height: 100px; font-family: monospace; font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
+        .ratio-hint { font-size: 13px; color: #8a7a6e; background: #f0ebe6; padding: 2px 12px; border-radius: 30px; }
+        @media (max-width:600px) { body { padding: 10px; } .toolbar { flex-direction: column; align-items: stretch; } }
     </style>
 </head>
 <body>
 
 <h1>
-    🕯️ 血染鐘樓 · 角色許願隨機分配
-    <small>暗流湧動 · Trouble Brewing</small>
+    🕯️ 血染鐘樓 · 許願隨機分配
+    <small>暗流湧動 (正確配比 5~15人)</small>
 </h1>
 
-<!-- 工具欄 -->
 <div class="toolbar">
     <label>📂 劇本</label>
     <input type="text" id="scriptName" value="暗流湧動" style="width:120px;" />
-    <button class="secondary" onclick="toggleJson()">📋 JSON 導入/導出</button>
+    <button class="secondary" onclick="toggleJson()">📋 JSON</button>
     <button class="secondary" onclick="resetAll()">🔄 重置許願</button>
-    <span style="margin-left:auto;font-size:13px;color:#8a7a6e;" id="playerCountDisplay">👤 1 位玩家</span>
+    <span style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+        <span id="playerCountDisplay">👤 5 位玩家</span>
+        <span class="badge-ratio" id="ratioDisplay">配比：3T / 0O / 1M / 1D</span>
+    </span>
 </div>
 
-<!-- JSON 折疊區 -->
 <div class="json-area" id="jsonArea">
-    <textarea id="jsonEditor" placeholder="貼上 JSON 劇本資料…"></textarea>
+    <textarea id="jsonEditor"></textarea>
     <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;">
-        <button class="secondary" onclick="importJson()">📥 導入 JSON</button>
-        <button class="secondary" onclick="exportJson()">📤 導出 JSON</button>
-        <span class="hint">格式：{ "name":"劇本名", "roles": { "村民":[], "外鄉人":[], "爪牙":[], "惡魔":[] } }</span>
+        <button class="secondary" onclick="importJson()">📥 導入</button>
+        <button class="secondary" onclick="exportJson()">📤 導出</button>
+        <span class="ratio-hint">格式：{ "name":"名", "roles":{ "村民":[], "外鄉人":[], "爪牙":[], "惡魔":[] } }</span>
     </div>
 </div>
 
-<!-- 主體：玩家分頁 + 角色面板 -->
 <div class="flex-row">
-
-    <!-- 左：玩家列表 -->
-    <div class="panel" style="flex:0 0 220px;">
+    <div class="panel" style="flex:0 0 200px;">
         <h2>👥 玩家</h2>
-        <div id="playerList" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;">
-            <!-- 動態生成 -->
-        </div>
-        <button class="add-player-btn" onclick="addPlayer()">＋ 新增玩家</button>
-        <div style="margin-top:12px;font-size:13px;color:#8a7a6e;">
-            💡 點擊玩家名稱切換，各自許願
-        </div>
+        <div id="playerList" style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;"></div>
+        <button class="secondary" onclick="addPlayer()">＋ 新增</button>
+        <button class="secondary" onclick="removePlayer()" style="margin-left:4px;">✕ 移除最後</button>
+        <div style="margin-top:12px;font-size:13px;color:#8a7a6e;">💡 點擊名稱切換許願</div>
     </div>
 
-    <!-- 右：角色許願面板 -->
     <div class="panel" style="flex:3;">
-        <h2>
-            🎯 許願面板
-            <span class="badge" id="currentPlayerLabel">玩家 1</span>
-        </h2>
+        <h2>🎯 許願面板 <span class="badge-ratio" id="currentPlayerLabel" style="font-size:14px;">玩家 1</span></h2>
+        <div id="rolePanels"></div>
 
-        <div id="rolePanels">
-            <!-- 動態生成：按陣營分組 -->
-        </div>
-
-        <!-- 驗證狀態 -->
         <div class="status-bar" id="statusBar">
-            <span id="statusText">⚪ 請為每個角色設定許願星數（1~5），至少一個善良⭐1以上、一個邪惡⭐1以上</span>
+            <span id="statusText">⚪ 請每位玩家至少許願 1 個善良(⭐≥1) 和 1 個邪惡(⭐≥1)</span>
             <span id="statusIcon"></span>
         </div>
 
-        <!-- 操作按鈕 -->
         <div class="footer-actions">
             <button class="btn-primary" id="drawBtn" onclick="drawRoles()">🎲 隨機分配</button>
             <button class="btn-outline" onclick="clearResults()">🗑️ 清除結果</button>
         </div>
 
-        <!-- 結果展示 -->
         <div class="result-area" id="resultArea">
             <h3>📋 分配結果</h3>
             <div id="resultGrid" class="result-grid">
-                <div style="color:#8a7a6e;grid-column:1/-1;text-align:center;padding:20px 0;">尚未分配，點擊「隨機分配」</div>
+                <div style="color:#8a7a6e;grid-column:1/-1;text-align:center;padding:20px 0;">尚未分配</div>
             </div>
         </div>
     </div>
@@ -319,47 +155,42 @@
 
 <script>
     // ============================================================
-    // 1. 預設劇本：暗流湧動
+    // 1. 預設劇本 & 正確官方配比表 (5~15人)
     // ============================================================
     const DEFAULT_SCRIPT = {
         name: '暗流湧動',
         roles: {
-            '村民': [
-                '洗衣婦', '圖書管理員', '調查員', '廚師', '共情者',
-                '占卜師', '送葬者', '僧侶', '守鴉人', '殺手',
-                '處女', '士兵', '市長'
-            ],
-            '外鄉人': ['酒鬼', '隱士', '聖徒', '家僕'],
-            '爪牙': ['間諜', '猩紅女巫', '毒師', '男爵'],
+            '村民': ['洗衣婦','圖書管理員','調查員','廚師','共情者','占卜師','送葬者','僧侶','守鴉人','殺手','處女','士兵','市長'],
+            '外鄉人': ['酒鬼','隱士','聖徒','家僕'],
+            '爪牙': ['間諜','猩紅女巫','毒師','男爵'],
             '惡魔': ['小惡魔']
         }
     };
 
-    // ============================================================
-    // 2. 狀態
-    // ============================================================
+    // 使用者提供的正確配比表 [T, O, M, D]
+    const RATIO_MAP = {
+        5:  { T: 3, O: 0, M: 1, D: 1 },
+        6:  { T: 3, O: 1, M: 1, D: 1 },
+        7:  { T: 5, O: 0, M: 1, D: 1 },
+        8:  { T: 5, O: 1, M: 1, D: 1 },
+        9:  { T: 5, O: 2, M: 1, D: 1 },
+        10: { T: 7, O: 0, M: 2, D: 1 },
+        11: { T: 7, O: 1, M: 2, D: 1 },
+        12: { T: 7, O: 2, M: 2, D: 1 },
+        13: { T: 9, O: 0, M: 2, D: 1 },
+        14: { T: 9, O: 1, M: 2, D: 1 },
+        15: { T: 9, O: 2, M: 2, D: 1 }
+    };
+
     let script = JSON.parse(JSON.stringify(DEFAULT_SCRIPT));
-    // players: [ { name, wishes: { 角色名: 星數(1~5) } }, ... ]
     let players = [];
     let currentPlayerIdx = 0;
-    let results = {}; // { 玩家名: 角色名 }
+    let results = {};
+    let currentRatio = { T: 3, O: 0, M: 1, D: 1 };
 
     // ============================================================
-    // 3. 初始化
+    // 2. 工具函數
     // ============================================================
-    function init() {
-        // 建立預設玩家
-        players = [{ name: '玩家 1', wishes: {} }];
-        // 為所有角色設定預設許願 3 星
-        const allRoles = getAllRoleNames();
-        players.forEach(p => {
-            allRoles.forEach(r => { p.wishes[r] = 3; });
-        });
-        currentPlayerIdx = 0;
-        results = {};
-        renderAll();
-    }
-
     function getAllRoleNames() {
         const names = [];
         for (const cat of Object.values(script.roles)) {
@@ -375,18 +206,169 @@
         return null;
     }
 
-    function isGood(roleName) {
-        const cat = getRoleCategory(roleName);
+    function isGood(role) {
+        const cat = getRoleCategory(role);
         return cat === '村民' || cat === '外鄉人';
     }
-
-    function isEvil(roleName) {
-        const cat = getRoleCategory(roleName);
+    function isEvil(role) {
+        const cat = getRoleCategory(role);
         return cat === '爪牙' || cat === '惡魔';
     }
 
+    // 加權隨機抽取 N 個不重複角色 (從 pool 中)
+    function weightedPick(pool, count, players) {
+        if (count === 0) return [];
+        if (pool.length < count) {
+            alert(`⚠️ 角色池不足：需要 ${count} 個，但只有 ${pool.length} 個 (${pool.join(', ')})`);
+            return null;
+        }
+        let available = [...pool];
+        const result = [];
+
+        for (let i = 0; i < count; i++) {
+            let totalWeights = available.map(role => {
+                let sum = 0;
+                for (const p of players) {
+                    sum += (p.wishes[role] || 1);
+                }
+                return sum;
+            });
+            const total = totalWeights.reduce((a, b) => a + b, 0);
+            if (total === 0) {
+                const idx = Math.floor(Math.random() * available.length);
+                result.push(available[idx]);
+                available.splice(idx, 1);
+                continue;
+            }
+            let rand = Math.random() * total;
+            let chosenIdx = 0;
+            for (let j = 0; j < totalWeights.length; j++) {
+                rand -= totalWeights[j];
+                if (rand <= 0) { chosenIdx = j; break; }
+            }
+            result.push(available[chosenIdx]);
+            available.splice(chosenIdx, 1);
+        }
+        return result;
+    }
+
     // ============================================================
-    // 4. 渲染
+    // 3. 核心配比與分配邏輯
+    // ============================================================
+    function drawRoles() {
+        const N = players.length;
+        if (N < 5 || N > 15) {
+            alert(`⚠️ 目前支援 5~15 人，當前為 ${N} 人`);
+            return;
+        }
+        // 檢查每位玩家許願是否有效
+        for (const p of players) {
+            let hasG = false, hasE = false;
+            for (const [role, star] of Object.entries(p.wishes)) {
+                if (star >= 1) {
+                    if (isGood(role)) hasG = true;
+                    if (isEvil(role)) hasE = true;
+                }
+            }
+            if (!hasG || !hasE) {
+                alert(`⚠️ ${p.name} 許願無效：需至少一個善良⭐≥1 和一個邪惡⭐≥1`);
+                return;
+            }
+        }
+
+        let ratio = RATIO_MAP[N];
+        if (!ratio) { alert('不支援此人數'); return; }
+        let { T, O, M, D } = ratio;
+
+        // ----- 步驟 1: 抽取爪牙 (並檢查男爵) -----
+        const minionPool = script.roles['爪牙'] || [];
+        let chosenMinions = [];
+        if (M > 0) {
+            const picked = weightedPick(minionPool, M, players);
+            if (!picked) return;
+            chosenMinions = picked;
+        }
+
+        const hasBaron = chosenMinions.includes('男爵');
+        let originalT = T, originalO = O;
+        if (hasBaron) {
+            T = T - 2;
+            O = O + 2;
+            if (T < 0) T = 0;
+        }
+
+        // ----- 步驟 2: 抽取鎮民、外來者、惡魔 -----
+        const townPool = script.roles['村民'] || [];
+        const outsiderPool = script.roles['外鄉人'] || [];
+        const demonPool = script.roles['惡魔'] || [];
+
+        const filterPool = (pool, exclude) => pool.filter(r => !exclude.includes(r));
+
+        const townAvailable = filterPool(townPool, chosenMinions);
+        const outsiderAvailable = filterPool(outsiderPool, chosenMinions);
+        const demonAvailable = filterPool(demonPool, chosenMinions);
+
+        if (townAvailable.length < T) {
+            alert(`⚠️ 鎮民不足：需要 ${T} 個，可用 ${townAvailable.length} 個 (因男爵調整)`);
+            return;
+        }
+        if (outsiderAvailable.length < O) {
+            alert(`⚠️ 外來者不足：需要 ${O} 個，可用 ${outsiderAvailable.length} 個 (因男爵調整)`);
+            return;
+        }
+        if (demonAvailable.length < D) {
+            alert(`⚠️ 惡魔不足：需要 ${D} 個，可用 ${demonAvailable.length} 個`);
+            return;
+        }
+
+        const chosenTown = weightedPick(townAvailable, T, players);
+        if (!chosenTown) return;
+        const chosenOutsider = weightedPick(outsiderAvailable, O, players);
+        if (!chosenOutsider) return;
+        const chosenDemon = weightedPick(demonAvailable, D, players);
+        if (!chosenDemon) return;
+
+        const finalRolePool = [...chosenTown, ...chosenOutsider, ...chosenMinions, ...chosenDemon];
+        if (finalRolePool.length !== N) {
+            alert(`⚠️ 角色池數量異常：期望 ${N}，實際 ${finalRolePool.length}`);
+            return;
+        }
+
+        // ----- 步驟 4: 將角色分配給玩家 (貪婪配對) -----
+        const assigned = {};
+        const availableRoles = [...finalRolePool];
+
+        const sortedPlayers = [...players].map(p => {
+            let maxWish = 0;
+            for (const r of availableRoles) {
+                if ((p.wishes[r] || 0) > maxWish) maxWish = p.wishes[r] || 0;
+            }
+            return { ...p, maxWish };
+        }).sort((a, b) => b.maxWish - a.maxWish);
+
+        for (const p of sortedPlayers) {
+            let bestRole = availableRoles[0];
+            let bestScore = -1;
+            for (const r of availableRoles) {
+                const score = p.wishes[r] || 0;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestRole = r;
+                }
+            }
+            assigned[p.name] = bestRole;
+            const idx = availableRoles.indexOf(bestRole);
+            if (idx !== -1) availableRoles.splice(idx, 1);
+        }
+
+        results = assigned;
+        currentRatio = { T, O, M, D };
+        renderAll();
+        updateRatioDisplay(originalT, originalO, T, O, hasBaron);
+    }
+
+    // ============================================================
+    // 4. 渲染與 UI
     // ============================================================
     function renderAll() {
         renderPlayerTabs();
@@ -394,6 +376,7 @@
         updateStatus();
         renderResults();
         updatePlayerCount();
+        updateRatioDisplaySimple();
     }
 
     function renderPlayerTabs() {
@@ -417,25 +400,13 @@
 
         for (const [category, roleList] of Object.entries(script.roles)) {
             const section = document.createElement('div');
-            section.style.marginBottom = '16px';
+            section.style.marginBottom = '14px';
             const title = document.createElement('div');
             title.style.fontWeight = '700';
-            title.style.fontSize = '16px';
-            title.style.marginBottom = '6px';
-            title.style.display = 'flex';
-            title.style.alignItems = 'center';
-            title.style.gap = '8px';
-            const dot = document.createElement('span');
-            const isGoodCat = (category === '村民' || category === '外鄉人');
-            dot.style.display = 'inline-block';
-            dot.style.width = '10px';
-            dot.style.height = '10px';
-            dot.style.borderRadius = '50%';
-            dot.style.background = isGoodCat ? '#4a8c6f' : '#b13e3e';
-            title.appendChild(dot);
-            const label = document.createElement('span');
-            label.textContent = category + (isGoodCat ? ' 🟢' : ' 🔴');
-            title.appendChild(label);
+            title.style.fontSize = '15px';
+            title.style.marginBottom = '4px';
+            const isG = (category === '村民' || category === '外鄉人');
+            title.innerHTML = `${isG ? '🟢' : '🔴'} ${category}`;
             section.appendChild(title);
 
             roleList.forEach(role => {
@@ -475,26 +446,24 @@
     function updateStatus() {
         const current = players[currentPlayerIdx];
         if (!current) return;
-        const wishes = current.wishes;
-        let hasGood = false, hasEvil = false;
-        for (const [role, star] of Object.entries(wishes)) {
+        let hasG = false, hasE = false;
+        for (const [role, star] of Object.entries(current.wishes)) {
             if (star >= 1) {
-                if (isGood(role)) hasGood = true;
-                if (isEvil(role)) hasEvil = true;
+                if (isGood(role)) hasG = true;
+                if (isEvil(role)) hasE = true;
             }
         }
         const statusText = document.getElementById('statusText');
         const icon = document.getElementById('statusIcon');
-        if (hasGood && hasEvil) {
+        if (hasG && hasE) {
             statusText.innerHTML = '✅ 許願有效：至少一個善良⭐≥1 且 一個邪惡⭐≥1';
             icon.textContent = '✔️';
             icon.style.color = '#2b7a4b';
             document.getElementById('drawBtn').disabled = false;
         } else {
             let msg = '⚠️ 需要至少一個善良角色⭐≥1 和 一個邪惡角色⭐≥1';
-            if (!hasGood) msg = '⚠️ 缺少善良角色許願（⭐≥1）';
-            if (!hasEvil) msg = '⚠️ 缺少邪惡角色許願（⭐≥1）';
-            if (!hasGood && !hasEvil) msg = '⚠️ 請至少許願一個善良角色和一個邪惡角色（⭐≥1）';
+            if (!hasG) msg = '⚠️ 缺少善良角色許願（⭐≥1）';
+            if (!hasE) msg = '⚠️ 缺少邪惡角色許願（⭐≥1）';
             statusText.innerHTML = msg;
             icon.textContent = '❌';
             icon.style.color = '#b13e3e';
@@ -507,7 +476,7 @@
         grid.innerHTML = '';
         const entries = Object.entries(results);
         if (entries.length === 0) {
-            grid.innerHTML = '<div style="color:#8a7a6e;grid-column:1/-1;text-align:center;padding:20px 0;">尚未分配，點擊「隨機分配」</div>';
+            grid.innerHTML = '<div style="color:#8a7a6e;grid-column:1/-1;text-align:center;padding:20px 0;">尚未分配</div>';
             return;
         }
         for (const [pname, role] of entries) {
@@ -519,11 +488,8 @@
             const star = p ? (p.wishes[role] ?? '?') : '?';
             card.innerHTML = `
                 <div class="pname">${pname}</div>
-                <div class="rrole">
-                    <span class="tag ${isG ? 'good' : 'evil'}">${cat}</span>
-                    ${role}
-                </div>
-                <div class="rsatisfy">許願星數：${'⭐'.repeat(Math.min(star,5))} ${star}/5</div>
+                <div class="rrole"><span class="tag ${isG ? 'good' : 'evil'}">${cat}</span> ${role}</div>
+                <div class="rsatisfy">許願：${'⭐'.repeat(Math.min(star,5))} ${star}/5</div>
             `;
             grid.appendChild(card);
         }
@@ -533,64 +499,38 @@
         document.getElementById('playerCountDisplay').textContent = `👤 ${players.length} 位玩家`;
     }
 
-    // ============================================================
-    // 5. 核心邏輯：隨機分配
-    // ============================================================
-    function drawRoles() {
-        const allRoles = getAllRoleNames();
-        // 檢查所有玩家是否都有有效許願
-        for (const p of players) {
-            let hasG = false, hasE = false;
-            for (const [role, star] of Object.entries(p.wishes)) {
-                if (star >= 1) {
-                    if (isGood(role)) hasG = true;
-                    if (isEvil(role)) hasE = true;
-                }
-            }
-            if (!hasG || !hasE) {
-                alert(`⚠️ ${p.name} 的許願無效：需要至少一個善良⭐≥1 和一個邪惡⭐≥1`);
-                return;
-            }
+    function updateRatioDisplaySimple() {
+        const N = players.length;
+        const r = RATIO_MAP[N];
+        const el = document.getElementById('ratioDisplay');
+        if (r) {
+            el.textContent = `配比：${r.T}T / ${r.O}O / ${r.M}M / ${r.D}D`;
+            el.style.background = '#2c2c2c';
+            el.style.color = '#fff';
+        } else {
+            el.textContent = `配比：不支援 ${N} 人`;
         }
+    }
 
-        // 對每位玩家進行加權隨機分配
-        const newResults = {};
-        const usedRoles = new Set();
-
-        for (const p of players) {
-            // 構建加權候選列表（排除已被使用的角色）
-            const candidates = [];
-            for (const role of allRoles) {
-                if (usedRoles.has(role)) continue;
-                const star = p.wishes[role] ?? 1;
-                // 權重 = 星數^2，讓高星數更有優勢
-                const weight = star * star;
-                candidates.push({ role, weight });
-            }
-            if (candidates.length === 0) {
-                alert(`⚠️ 角色已用盡，無法為 ${p.name} 分配！`);
-                return;
-            }
-            // 加權隨機抽取
-            const totalWeight = candidates.reduce((s, c) => s + c.weight, 0);
-            let rand = Math.random() * totalWeight;
-            let chosen = candidates[0].role;
-            for (const c of candidates) {
-                rand -= c.weight;
-                if (rand <= 0) { chosen = c.role; break; }
-            }
-            newResults[p.name] = chosen;
-            usedRoles.add(chosen);
+    function updateRatioDisplay(origT, origO, newT, newO, hasBaron) {
+        const el = document.getElementById('ratioDisplay');
+        if (hasBaron) {
+            el.textContent = `⚡ 男爵觸發：${origT}T/${origO}O → ${newT}T/${newO}O (M=${currentRatio.M}, D=${currentRatio.D})`;
+            el.style.background = '#b13e3e';
+            el.style.color = '#fff';
+        } else {
+            el.style.background = '#2c2c2c';
+            el.style.color = '#fff';
+            const r = RATIO_MAP[players.length];
+            if (r) el.textContent = `配比：${r.T}T / ${r.O}O / ${r.M}M / ${r.D}D`;
         }
-
-        results = newResults;
-        renderResults();
     }
 
     // ============================================================
-    // 6. 玩家管理
+    // 5. 玩家管理
     // ============================================================
     function addPlayer() {
+        if (players.length >= 15) { alert('最多 15 人'); return; }
         const idx = players.length + 1;
         const name = `玩家 ${idx}`;
         const wishes = {};
@@ -598,11 +538,20 @@
         allRoles.forEach(r => { wishes[r] = 3; });
         players.push({ name, wishes });
         currentPlayerIdx = players.length - 1;
+        results = {};
+        renderAll();
+    }
+
+    function removePlayer() {
+        if (players.length <= 5) { alert('至少保留 5 人'); return; }
+        players.pop();
+        if (currentPlayerIdx >= players.length) currentPlayerIdx = players.length - 1;
+        results = {};
         renderAll();
     }
 
     // ============================================================
-    // 7. JSON 導入 / 導出
+    // 6. JSON 導入/導出
     // ============================================================
     function toggleJson() {
         const area = document.getElementById('jsonArea');
@@ -615,26 +564,24 @@
     function importJson() {
         try {
             const data = JSON.parse(document.getElementById('jsonEditor').value);
-            if (!data.roles || typeof data.roles !== 'object') throw new Error('缺少 roles 欄位');
-            // 驗證結構
-            for (const cat of ['村民', '外鄉人', '爪牙', '惡魔']) {
-                if (!data.roles[cat] || !Array.isArray(data.roles[cat])) {
-                    throw new Error(`缺少或無效的類別：${cat}`);
-                }
+            if (!data.roles || typeof data.roles !== 'object') throw new Error('缺少 roles');
+            // 容錯處理
+            if (!data.roles['惡魔'] && data.roles['惡夢']) {
+                data.roles['惡魔'] = data.roles['惡夢'];
+                delete data.roles['惡夢'];
             }
             script = data;
-            // 重置所有玩家的許願
             const allRoles = getAllRoleNames();
             players.forEach(p => {
                 p.wishes = {};
                 allRoles.forEach(r => { p.wishes[r] = 3; });
             });
             results = {};
-            document.getElementById('scriptName').value = data.name || '自訂劇本';
+            document.getElementById('scriptName').value = data.name || '自訂';
             renderAll();
-            alert('✅ 劇本導入成功！');
+            alert('✅ 導入成功');
         } catch (e) {
-            alert('❌ JSON 格式錯誤：' + e.message);
+            alert('❌ JSON 錯誤：' + e.message);
         }
     }
 
@@ -644,17 +591,15 @@
             roles: script.roles
         };
         document.getElementById('jsonEditor').value = JSON.stringify(data, null, 2);
-        toggleJson();
-        // 展開 JSON 區域
         const area = document.getElementById('jsonArea');
         if (!area.classList.contains('open')) area.classList.add('open');
     }
 
     // ============================================================
-    // 8. 其他工具
+    // 7. 重置與清除
     // ============================================================
     function resetAll() {
-        if (!confirm('重置所有玩家的許願為 3 星？')) return;
+        if (!confirm('重置所有許願為 3 星？')) return;
         const allRoles = getAllRoleNames();
         players.forEach(p => {
             allRoles.forEach(r => { p.wishes[r] = 3; });
@@ -669,8 +614,23 @@
     }
 
     // ============================================================
-    // 9. 啟動
+    // 8. 初始化 (預設5人)
     // ============================================================
+    function init() {
+        players = [];
+        for (let i = 1; i <= 5; i++) {
+            const name = `玩家 ${i}`;
+            const wishes = {};
+            const allRoles = getAllRoleNames();
+            allRoles.forEach(r => { wishes[r] = 3; });
+            players.push({ name, wishes });
+        }
+        currentPlayerIdx = 0;
+        results = {};
+        renderAll();
+        updateRatioDisplaySimple();
+    }
+
     init();
 </script>
 
